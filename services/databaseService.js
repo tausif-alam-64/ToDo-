@@ -22,7 +22,33 @@ const databaseService = {
                 error: error.message,
             }
         }
-    }
+    },
+
+    // Update Document
+    async updateDocument(dbId, colId, id, data){
+        try {
+            await database.updateDocument(dbId, colId, id, data)
+            return { success : true}
+        } catch (error) {
+            console.error("Error updating document", error.message);
+            return{
+                error: error.message,
+            } 
+        }
+    },
+
+    // Delete Document
+    async deleteDocument(dbId, colId, id) {
+        try {
+             await database.deleteDocument(dbId, colId, id)
+             return { success : true}
+        } catch (error) {
+             console.error("Error Deleting document", error.message);
+            return{
+                error: error.message,
+            }
+        }
+    },
 }
 
 

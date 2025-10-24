@@ -1,11 +1,16 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import React, { useEffect, useState } from "react";
-import NoteList from "../components/NoteList";
-import AddNoteModal from "../components/AddNoteModal";
+import NoteList from "../../components/NoteList";
+import AddNoteModal from "../../components/AddNoteModal";
 import noteService from "../../services/noteService";
 import { ActivityIndicator } from "react-native";
+import { useRouter } from "expo-router";
+import { useAuth } from "../../contexts/AuthContext";
 
 const NoteScreen = () => {
+  const router = useRouter();
+  const {user, loading: authLoading,} = useAuth();
+
   const [notes, setNotes] = useState([]);
   const [modalVisible, setModalVisible] = useState(false);
   const [newNote, setNewNote] = useState("");
@@ -28,9 +33,17 @@ const NoteScreen = () => {
   };
 
   useEffect(() => {
-    fetchNotes();
-  }, []);
+    if(!authLoading && !user){
+      router.replace('/auth')
+    }
+  }, [user, authLoading])
+  useEffect(() => {
+    if(user){
+      fetchNotes();
+    }
+  }, [user]);
 
+  // Add New Note
   const addNote = async () => {
     if (newNote.trim() === "") return;
 
@@ -46,6 +59,49 @@ const NoteScreen = () => {
     setModalVisible(false);
   };
 
+  // Edit Note
+  const editNote = async (id, newText) => {
+    if (!newText.trim()) {
+      Alert.alert("Error", "Note text cannot be empty");
+      return;
+    }
+
+    setNotes((prevNotes) =>
+      prevNotes.map((note) =>
+        note.$id === id ? { ...note, text: newText } : note
+      )
+    );
+    
+    const response = await noteService.updateNote(id, newText);
+    
+    if (response?.error) {
+      Alert.alert("Error", response.error);
+      fetchNotes();
+    } 
+  };
+
+  // Delete Note
+  const deleteNote = async (id) => {
+    Alert.alert("Delete Note", "Are you sure you want to delete this note", [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          const response = await noteService.deleteNote(id);
+          if (response.error) {
+            Alert.alert("Error", response.error);
+          } else {
+            setNotes(notes.filter((note) => note.$id !== id));
+          }
+        },
+      },
+    ]);
+  };
+
   return (
     <View style={style.container}>
       {loading ? (
@@ -53,7 +109,11 @@ const NoteScreen = () => {
       ) : (
         <>
           {error && <Text style={style.errorText}>{error}</Text>}
-          <NoteList notes={notes} />
+          {notes.length === 0 ? (
+            <Text style={style.noNoteText}>You have no notes</Text>
+          ) : (
+            <NoteList notes={notes} onDelete={deleteNote} onEdit={editNote} />
+          )}
         </>
       )}
 
@@ -96,12 +156,12 @@ const style = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
   },
-  errorText : {
+  errorText: {
     color: "red",
     textAlign: "center",
     marginBottom: 10,
-    fontSize: 16
-  }
+    fontSize: 16,
+  },
 });
 
 export default NoteScreen;

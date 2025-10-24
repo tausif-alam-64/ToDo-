@@ -9,6 +9,7 @@ export default function Index() {
       <Image source={PostItImage} style={styles.image} />
       <Text style={styles.title}>Welcome To Notes App</Text>
       <Text style={styles.subTitle}>Capture your throughts anytime, anywhere.</Text>
+      
       <TouchableOpacity onPress={() => router.push("./notes")} style={styles.button}>
         <Text style={styles.buttonText}>
           Get Started
