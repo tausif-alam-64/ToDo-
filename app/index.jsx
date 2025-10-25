@@ -1,9 +1,26 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import PostItImage from "@/assets/images/post-it.png";
 import { useRouter } from "expo-router";
+import { useAuth } from "@/contexts/AuthContext";
+import { useEffect } from "react";
 
 export default function Index() {
   const router = useRouter();
+  const {user, loading} = useAuth();
+
+  useEffect(() => {
+    if(!loading && user){
+      router.replace("./notes");
+    }
+  }, [user, loading]);
+
+  if(loading){
+    return (
+      <View style={styles.centeredContainter}>
+        <ActivityIndicator size="large" color="#007bff" />
+      </View>
+    )
+  }
   return (
     <View style={styles.container}>
       <Image source={PostItImage} style={styles.image} />
@@ -55,5 +72,10 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 18,
     fontWeight: "bold"
-  }
+  },
+  centeredContainter: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
+  },
 });

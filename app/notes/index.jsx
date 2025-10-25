@@ -19,7 +19,7 @@ const NoteScreen = () => {
 
   const fetchNotes = async () => {
     setLoading(true);
-    const response = await noteService.getNotes();
+    const response = await noteService.getNotes(user.$id);
 
     if (response.error) {
       setError(response.error);
@@ -37,6 +37,7 @@ const NoteScreen = () => {
       router.replace('/auth')
     }
   }, [user, authLoading])
+
   useEffect(() => {
     if(user){
       fetchNotes();
@@ -47,7 +48,7 @@ const NoteScreen = () => {
   const addNote = async () => {
     if (newNote.trim() === "") return;
 
-    const response = await noteService.addNote(newNote);
+    const response = await noteService.addNote(user.$id, newNote);
 
     if (response.error) {
       Alert.alert("Error", response.error);
@@ -162,6 +163,13 @@ const style = StyleSheet.create({
     marginBottom: 10,
     fontSize: 16,
   },
+  noNoteText: {
+    textAlign: "center",
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#555',
+    marginTop: 15,
+  }
 });
 
 export default NoteScreen;
